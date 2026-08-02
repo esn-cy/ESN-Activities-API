@@ -1,0 +1,12 @@
+name: 'ESN Activities API'
+type: module
+description: 'Module that connects with Activities API to get activity data and save as entities.'
+core_version_requirement: ^9 || ^10
+package: Custom
+configure: esn_activities_api.settings
+
+dependencies:
+  - esn:esn_accounts_api
+  - omnia:omnia
+
+php: 8.2

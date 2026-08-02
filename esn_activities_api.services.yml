@@ -1,0 +1,26 @@
+services:
+  logger.channel.esn_activities_api:
+    parent: logger.channel_base
+    arguments: [ 'esn_activities_api' ]
+
+  esn_membership_manager.cron_service:
+    class: Drupal\esn_activities_api\Service\CronService
+    arguments:
+      - '@queue'
+      - '@state'
+      - '@config.factory'
+      - '@entity_type.manager'
+      - '@logger.factory'
+
+  esn_activities_api.endpoint_service:
+    class: Drupal\esn_activities_api\Service\EndpointService
+    arguments:
+      - '@http_client'
+      - '@serializer'
+      - '@logger.factory'
+
+  esn_activities_api.activity_importer_service:
+    class: Drupal\esn_activities_api\Service\ActivityImporterService
+    arguments:
+      - '@entity_type.manager'
+      - '@logger.factory'

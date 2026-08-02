@@ -1,0 +1,8 @@
+esn_activities_api.settings:
+  title: 'ESN Activities API Settings'
+  description: 'Configure settings for the ESN Activities API module.'
+  parent: omnia.category
+  route_name: esn_activities_api.settings
+  weight: 10
+  options:
+    _permission: 'manage esn activities api settings'

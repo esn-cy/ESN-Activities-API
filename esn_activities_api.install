@@ -1,0 +1,15 @@
+<?php
+
+use Drupal\Component\Plugin\Exception\PluginNotFoundException;
+
+/**
+ * @throws PluginNotFoundException
+ */
+function esn_activities_api_install(): void
+{
+    $entityTypeManager = Drupal::entityTypeManager();
+    $updateManager = Drupal::entityDefinitionUpdateManager();
+    $updateManager->installEntityType($entityTypeManager->getDefinition('esn_activities_activity'));
+    $updateManager->installEntityType($entityTypeManager->getDefinition('esn_activities_cause'));
+    $updateManager->installEntityType($entityTypeManager->getDefinition('esn_activities_sdg'));
+}

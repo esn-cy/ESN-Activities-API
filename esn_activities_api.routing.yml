@@ -1,0 +1,7 @@
+esn_activities_api.settings:
+  path: '/admin/config/system/esn-activities-api'
+  defaults:
+    _form: '\Drupal\esn_activities_api\Form\SettingsForm'
+    _title: 'ESN Activities API Settings'
+  requirements:
+    _permission: 'manage esn activities api settings'

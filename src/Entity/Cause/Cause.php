@@ -1,0 +1,66 @@
+<?php
+
+namespace Drupal\esn_activities_api\Entity\Cause;
+
+use Drupal\omnia\Entity\EnumBackedEntityBase;
+
+/**
+ * @ContentEntityType(
+ * id = "esn_activities_cause",
+ * label = @Translation("ESN Activity Cause"),
+ * base_table = "esn_activities_cause",
+ * entity_keys = {
+ *  "id" = "id",
+ * },
+ * handlers = {
+ * "storage" = "Drupal\esn_activities_api\Entity\Cause\CauseStorage",
+ * "access" = "Drupal\esn_activities_api\Entity\Cause\CauseAccess",
+ * },
+ * fieldable = TRUE,
+ * )
+ */
+class Cause extends EnumBackedEntityBase implements CauseInterface
+{
+    protected static function getFieldEnumClass(): string
+    {
+        return CauseField::class;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getName(): string
+    {
+        return $this->getValue(CauseField::Name);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function setName(string $name): self
+    {
+        $this->setValue(CauseField::Name, $name);
+        return $this;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getHexColor(): string
+    {
+        return $this->getValue(CauseField::HexColor);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function setHexColor(string $hexColor): self
+    {
+        if (strlen($hexColor) == 6 && !str_starts_with($hexColor, '#')) {
+            $hexColor = '#' . $hexColor;
+        }
+
+        $this->setValue(CauseField::HexColor, $hexColor);
+        return $this;
+    }
+}

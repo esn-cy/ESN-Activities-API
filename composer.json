@@ -1,0 +1,48 @@
+{
+  "name": "esn-cy/esn-activities-api",
+  "type": "drupal-module",
+  "description": "",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/esn-cy/esn-activities-api",
+  "readme": "README.md",
+  "support": {
+    "email": "wpa@esncy.org",
+    "issues": "https://github.com/esn-cy/esn-activities-api/issues"
+  },
+  "authors": [
+    {
+      "name": "Andreas Michael",
+      "email": "ateasm03@gmail.com",
+      "role": "Developer"
+    }
+  ],
+  "autoload": {
+    "psr-4": {
+      "Drupal\\esn_activities_api\\": "src/"
+    }
+  },
+  "require": {
+    "esn-cy/omnia": "^v1.3"
+  },
+  "require-dev": {
+    "drupal/core": "^10"
+  },
+  "config": {
+    "allow-plugins": {
+      "composer/installers": true,
+      "drupal/core-vendor-hardening": true,
+      "drupal/core-recipe-unpack": true,
+      "drupal/core-project-message": true
+    }
+  },
+  "repositories": {
+    "drupal": {
+      "type": "composer",
+      "url": "https://packages.drupal.org/8"
+    },
+    "esn": {
+      "type": "composer",
+      "url": "https://packages.esn.org"
+    }
+  }
+}

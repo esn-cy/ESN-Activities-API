@@ -1,0 +1,17 @@
+<?php
+
+use Drupal\esn_activities_api\Config\ActivitiesSettings;
+use Drupal\esn_activities_api\Service\CronService;
+
+/**
+ * Implements hook_cron().
+ */
+function esn_activities_api_cron(): void
+{
+    $activitiesSettings = new ActivitiesSettings(Drupal::configFactory());
+    if ($activitiesSettings->getSyncEnabled()) {
+        /** @var CronService $cronService */
+        $cronService = Drupal::service('esn_activities_api.cron_service');
+        $cronService->execute();
+    }
+}

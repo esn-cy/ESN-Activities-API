@@ -1,0 +1,4 @@
+manage esn activities api settings:
+  title: 'Manage ESN Activities API Settings'
+  description: 'Allows users to manage the ESN Activities API Module settings'
+  restrict access: true
