@@ -72,7 +72,19 @@ class SyncWorker extends QueueWorkerBase implements ContainerFactoryPluginInterf
     }
 
     /**
-     * {@inheritDoc}
+     * Processes a single page of activities from the synchronization queue.
+     *
+     * Fetches the activities from the EndpointService, filters them based on the cutoff timestamp (if performing a
+     * fast sync), passes them to the ActivityImporterService, and dynamically queues the next page if necessary.
+     *
+     * @param mixed $data An associative array containing the queue payload:
+     *   - `apiKey`: The API key for the request.
+     *   - `page`: The current pagination page (0-indexed).
+     *   - `countryCode`: The country code filter (if any).
+     *   - `intervalTimestamp`: The cutoff timestamp for Fast Sync.
+     *   - `isFullSync`: Boolean indicating if this is a Full Sync.
+     *
+     * @throws Exception Thrown if the API fetch fails or parsing errors occur.
      */
     public function processItem(mixed $data): void
     {

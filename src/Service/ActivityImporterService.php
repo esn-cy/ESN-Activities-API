@@ -51,8 +51,14 @@ class ActivityImporterService
     }
 
     /**
-     * @param ActivityDTO[] $activities
-     * @throws EntityStorageException
+     * Imports a list of activities from the API into local Drupal entities.
+     *
+     * Iterates over the provided ActivityDTO objects, creates or updates the corresponding local activity entity, and
+     * populates all fields including nested taxonomies (Causes and SDGs).
+     *
+     * @param ActivityDTO[] $activities An array of Activity Data Transfer Objects fetched from the API.
+     *
+     * @throws EntityStorageException Thrown if an error occurs while saving the entity.
      */
     public function importActivities(array $activities): void
     {
@@ -147,8 +153,13 @@ class ActivityImporterService
     }
 
     /**
-     * @param CauseDTO[] $causes
-     * @return int[]
+     * Maps and imports an array of CauseDTOs into local Cause entities.
+     *
+     * @param CauseDTO[] $causes An array of Cause Data Transfer Objects.
+     * @param ActivityInterface $activity The parent Activity entity to attach the main cause to.
+     *
+     * @return int[] An array of created or loaded Cause entity IDs.
+     *
      * @throws EntityStorageException
      */
     public function importCauses(array $causes, ActivityInterface $activity): array
@@ -183,8 +194,12 @@ class ActivityImporterService
     }
 
     /**
-     * @param SDGDTO[] $sdgs
-     * @return int[]
+     * Maps and imports an array of SDGDTOs into local SDG entities.
+     *
+     * @param SDGDTO[] $sdgs An array of SDG Data Transfer Objects.
+     *
+     * @return int[] An array of created or loaded SDG entity IDs.
+     *
      * @throws EntityStorageException
      */
     public function importSDGs(array $sdgs): array

@@ -38,7 +38,17 @@ class EndpointService
     }
 
     /**
-     * @return ActivityDTO[]
+     * Fetches a paginated list of activities from the ESN API.
+     *
+     * Sends an HTTP GET request to the API, decodes the JSON response, and uses the custom serializer to convert the
+     * data array into strictly typed ActivityDTO objects.
+     *
+     * @param int $page The pagination page number (starts at 0).
+     * @param string $countryCode An optional country code (e.g. 'CY') to filter the activities.
+     * @param bool $isFullSync Indicates whether this request is
+     *
+     * @return ActivityDTO[]|null An array of instantiated ActivityDTO objects, `null` if an error occured.
+     *
      * @throws Exception
      */
     public function fetchActivities(int $page = 0, string $countryCode = '', bool $isFullSync = false): ?array
