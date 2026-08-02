@@ -8,23 +8,27 @@ use Drupal\esn_activities_api\Objects\ActivityDTO;
 use Exception;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\GuzzleException;
-use Symfony\Component\Serializer\SerializerInterface;
+use Symfony\Component\PropertyInfo\Extractor\PhpDocExtractor;
+use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
+use Symfony\Component\PropertyInfo\PropertyInfoExtractor;
+use Symfony\Component\Serializer\Encoder\JsonEncoder;
+use Symfony\Component\Serializer\NameConverter\CamelCaseToSnakeCaseNameConverter;
+use Symfony\Component\Serializer\Normalizer\ArrayDenormalizer;
+use Symfony\Component\Serializer\Normalizer\ObjectNormalizer;
+use Symfony\Component\Serializer\Serializer;
 
 class EndpointService
 {
     protected ClientInterface $httpClient;
-    protected SerializerInterface $serializer;
     protected LoggerChannelInterface $logger;
     protected ?string $apiKey = null;
 
     public function __construct(
         ClientInterface               $httpClient,
-        SerializerInterface           $serializer,
         LoggerChannelFactoryInterface $loggerFactory,
     )
     {
         $this->httpClient = $httpClient;
-        $this->serializer = $serializer;
         $this->logger = $loggerFactory->get('esn_activities_api');
     }
 
@@ -37,7 +41,7 @@ class EndpointService
      * @return ActivityDTO[]
      * @throws Exception
      */
-    public function fetchActivities(int $page = 0, string $countryCode = ''): ?array
+    public function fetchActivities(int $page = 0, string $countryCode = '', bool $isFullSync = false): ?array
     {
         if (empty($this->apiKey)) {
             throw new Exception('The API Key has not been set. Use the setAPIKey() function.');
@@ -45,7 +49,7 @@ class EndpointService
 
         $queryParameters = [
             'limit' => 50,
-            'sort' => 'DESC',
+            'sort' => $isFullSync ? 'ASC' : 'DESC',
             'page' => $page,
         ];
 
@@ -75,10 +79,9 @@ class EndpointService
         $decodedData = json_decode($jsonString, true);
         $activitiesArray = $decodedData['data'] ?? [];
         try {
-            return $this->serializer->denormalize(
+            return $this->getCustomSerializer()->denormalize(
                 $activitiesArray,
-                ActivityDTO::class . '[]',
-                'json'
+                ActivityDTO::class . '[]'
             );
         } catch (Exception $e) {
             $this->logger->error('Failed to parse or denormalize API response on page @page. Error: @message', [
@@ -87,5 +90,25 @@ class EndpointService
             ]);
             return null;
         }
+    }
+
+    private function getCustomSerializer(): Serializer
+    {
+        $reflectionExtractor = new ReflectionExtractor();
+        $phpDocExtractor = new PhpDocExtractor();
+
+        $typeExtractor = new PropertyInfoExtractor(
+            [$reflectionExtractor],
+            [$phpDocExtractor, $reflectionExtractor],
+            [$phpDocExtractor],
+            [$reflectionExtractor],
+            [$reflectionExtractor]
+        );
+
+        $normalizers = [
+            new ArrayDenormalizer(),
+            new ObjectNormalizer(null, new CamelCaseToSnakeCaseNameConverter(), null, $typeExtractor),
+        ];
+        return new Serializer($normalizers, [new JsonEncoder()]);
     }
 }

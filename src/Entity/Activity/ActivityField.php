@@ -119,8 +119,8 @@ enum ActivityField: string implements FieldEnumInterface
             self::Title, self::City, self::PostalCode, self::Address => ['max_length' => 255],
             self::Type, self::Country => ['max_length' => 50],
             self::URL, self::RegistrationLink, self::ImageURL => ['link_type' => 16],
-            self::Causes, self::MainCause => ['target_type' => 'activities_cause'],
-            self::SDGs => ['target_type' => 'activities_sdg'],
+            self::Causes, self::MainCause => ['target_type' => 'esn_activities_cause'],
+            self::SDGs => ['target_type' => 'esn_activities_sdg'],
             default => [],
         };
     }

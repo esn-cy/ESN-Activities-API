@@ -17,12 +17,12 @@ readonly class ActivityDTO
      * @param string $country
      * @param ActivityDates $dates
      * @param string $description
-     * @param int $academicYear
+     * @param int|null $academicYear
      * @param string $goal
-     * @param array $onlineData
+     * @param array|null $onlineData
      * @param string[] $organisers
      * @param PhysicalData|null $physicalData
-     * @param SpotlightImage $spotlightImage
+     * @param SpotlightImage|null $spotlightImage
      * @param string|null $registerLink
      * @param string $url
      * @param string[] $objectives
@@ -32,29 +32,29 @@ readonly class ActivityDTO
      * @param mixed|null $project
      */
     public function __construct(
-        public bool           $status,
-        public int            $created,
-        public int            $changed,
-        public int            $id,
-        public string         $type,
-        public string         $title,
-        public array          $causes,
-        public string         $country,
-        public ActivityDates  $dates,
-        public string         $description,
-        public int            $academicYear,
-        public string         $goal,
-        public array          $onlineData,
-        public array          $organisers,
-        public ?PhysicalData  $physicalData,
-        public SpotlightImage $spotlightImage,
-        public ?string        $registerLink,
-        public string         $url,
-        public array          $objectives,
-        public array          $sdgs,
-        public array          $categories,
-        public Participants   $participants,
-        public mixed          $project = null,
+        public bool            $status,
+        public int             $created,
+        public int             $changed,
+        public int             $id,
+        public string          $type,
+        public string          $title,
+        public array           $causes,
+        public string          $country,
+        public ActivityDates   $dates,
+        public string          $description,
+        public ?int            $academicYear = null,
+        public string          $goal,
+        public ?array          $onlineData = [],
+        public array           $organisers,
+        public ?PhysicalData   $physicalData = null,
+        public ?SpotlightImage $spotlightImage = null,
+        public ?string         $registerLink,
+        public string          $url,
+        public array           $objectives,
+        public array           $sdgs,
+        public array           $categories,
+        public Participants    $participants,
+        public mixed           $project = null,
     )
     {
     }

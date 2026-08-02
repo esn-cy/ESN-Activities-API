@@ -2,9 +2,12 @@
 
 namespace Drupal\esn_activities_api\Form;
 
+use Drupal;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Queue\QueueInterface;
+use Drupal\Core\Queue\QueueWorkerInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\State\State;
 use Drupal\Core\Url;
@@ -75,7 +78,6 @@ class SettingsForm extends ConfigFormBase
             '#title' => $this->t("Enable Activities Sync"),
             '#description' => $this->t('This will enable the syncing of activities with every cron run.'),
             '#default_value' => $activitiesSettings->getSyncEnabled(),
-            '#required' => true,
         ];
 
         $form['sync']['api_key'] = [
@@ -120,6 +122,7 @@ class SettingsForm extends ConfigFormBase
             '#type' => 'select',
             '#options' => $intervalOptions,
             '#empty_option' => $this->t('- Select -'),
+            '#required' => true,
             '#default_value' => substr($activitiesSettings->getFullSyncInterval(), -1, 1),
         ];
 
@@ -144,6 +147,7 @@ class SettingsForm extends ConfigFormBase
             '#type' => 'select',
             '#options' => $intervalOptions,
             '#empty_option' => $this->t('- Select -'),
+            '#required' => true,
             '#default_value' => substr($activitiesSettings->getStartTimeInterval(), -1, 1),
         ];
 
@@ -156,7 +160,7 @@ class SettingsForm extends ConfigFormBase
 
         $form['country']['redirect'] = [
             '#type' => 'markup',
-            '#markup' => Markup::create('<p>To select your National Organization please visit the <a style="font-weight: bold" href="' . Url::fromRoute('omnia.settings', [], ['absolute' => true])->toString() . '">Omnia Settings<\a>.</p>')
+            '#markup' => Markup::create('<p>To select your National Organization please visit the <a style="font-weight: bold" href="' . Url::fromRoute('omnia.settings', [], ['absolute' => true])->toString() . '">Omnia Settings</a>.</p>')
         ];
 
         $form['country']['global_mode'] = [
@@ -164,7 +168,6 @@ class SettingsForm extends ConfigFormBase
             '#title' => $this->t("Enable Global Mode"),
             '#description' => $this->t('This will remove the National Organization limit, so all activities will be synced.'),
             '#default_value' => $activitiesSettings->getGlobalMode(),
-            '#required' => true,
         ];
 
         $form['manual_sync'] = [
@@ -220,8 +223,8 @@ class SettingsForm extends ConfigFormBase
     public function manualFastSync(array &$form, FormStateInterface $form_state): void
     {
         try {
-            $this->cronService->execute();
-            $this->messenger()->addStatus('The manual sync has been enqueued successfully.');
+            $this->cronService->execute(true);
+            $this->startBatch();
         } catch (Exception $e) {
             $this->messenger()->addError('Manual Sync Failed: ' . $e->getMessage());
         }
@@ -233,10 +236,60 @@ class SettingsForm extends ConfigFormBase
         $this->state->set('esn_activities_api.last_full_sync', 0);
 
         try {
-            $this->cronService->execute();
-            $this->messenger()->addStatus('The manual sync has been enqueued successfully.');
+            $this->cronService->execute(true);
+            $this->startBatch();
         } catch (Exception $e) {
             $this->messenger()->addError('Manual Sync Failed: ' . $e->getMessage());
+        }
+    }
+
+    protected function startBatch(): void
+    {
+        $batch = [
+            'title' => $this->t('Synchronizing Activities'),
+            'operations' => [
+                ['\Drupal\esn_activities_api\Form\SettingsForm::processQueueBatch', []],
+            ],
+            'finished' => '\Drupal\esn_activities_api\Form\SettingsForm::batchFinished',
+        ];
+        batch_set($batch);
+    }
+
+    public static function processQueueBatch(&$context): void
+    {
+        /** @var QueueInterface $queue */
+        $queue = Drupal::service('queue')->get('esn_activities_api_sync');
+        /** @var QueueWorkerInterface $queueWorker */
+        $queueWorker = Drupal::service('plugin.manager.queue_worker')->createInstance('esn_activities_api_sync');
+        $context['finished'] = 0.25;
+        if ($item = $queue->claimItem()) {
+            try {
+                $queueWorker->processItem($item->data);
+                $queue->deleteItem($item);
+                $context['finished'] = 0.25 + (1 - pow(0.8, ($item->data['page'] ?? 0) + 1));
+                $context['message'] = 'Importing activities... Please wait.';
+            } catch (Exception $e) {
+                $queue->releaseItem($item);
+                $context['results']['errors'][] = $e->getMessage();
+                $context['finished'] = 1;
+            }
+        } else {
+            $context['finished'] = 1;
+        }
+    }
+
+    /** @noinspection PhpUnusedParameterInspection */
+    public static function batchFinished($success, $results, $operations): void
+    {
+        if ($success && empty($results['errors'])) {
+            Drupal::messenger()->addStatus('All activities were synchronized successfully!');
+        } else {
+            Drupal::messenger()->addError('The synchronization encountered an error.');
+            if (!empty($results['errors'])) {
+                foreach ($results['errors'] as $error) {
+                    Drupal::messenger()->addError($error);
+                }
+            }
         }
     }
 }

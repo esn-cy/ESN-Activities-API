@@ -4,6 +4,7 @@ namespace Drupal\esn_activities_api\Plugin\QueueWorker;
 
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Queue\QueueFactory;
 use Drupal\Core\Queue\QueueWorkerBase;
 use Drupal\esn_activities_api\Service\ActivityImporterService;
@@ -20,7 +21,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   cron = {"time" = 60}
  * )
  */
-class SyncWorker extends QueueWorkerBase
+class SyncWorker extends QueueWorkerBase implements ContainerFactoryPluginInterface
 {
     protected EndpointService $endpointService;
     protected ActivityImporterService $activityImporter;
@@ -83,7 +84,7 @@ class SyncWorker extends QueueWorkerBase
 
         $this->endpointService->setApiKey($apiKey);
 
-        $activities = $this->endpointService->fetchActivities($page, $countryCode);
+        $activities = $this->endpointService->fetchActivities($page, $countryCode, $isFullSync);
 
         if ($activities === null) {
             throw new Exception('There was an error retrieving activities.');
@@ -122,6 +123,10 @@ class SyncWorker extends QueueWorkerBase
                 'countryCode' => $countryCode,
                 'intervalTimestamp' => $intervalTimestamp,
                 'isFullSync' => $isFullSync,
+            ]);
+        } else {
+            $this->logger->info('Sync finished: The Fast Sync threshold has been reached (ended at page @page).', [
+                '@page' => $page,
             ]);
         }
     }

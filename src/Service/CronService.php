@@ -52,9 +52,9 @@ class CronService
      * @throws PluginNotFoundException
      * @throws Exception
      */
-    function execute(): void
+    function execute(bool $manual = false): void
     {
-        if (!$this->activitiesSettings->getSyncEnabled()) {
+        if (!$manual && !$this->activitiesSettings->getSyncEnabled()) {
             return;
         }
 
