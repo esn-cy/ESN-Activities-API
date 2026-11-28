@@ -1,12 +1,13 @@
-<?php
+<?php /** @noinspection PhpUnused */
 
 namespace Drupal\esn_activities_api\Plugin\QueueWorker;
 
-use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\Queue\Attribute\QueueWorker;
 use Drupal\Core\Queue\QueueFactory;
 use Drupal\Core\Queue\QueueWorkerBase;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\esn_activities_api\Service\ActivityImporterService;
 use Drupal\esn_activities_api\Service\EndpointService;
 use Exception;
@@ -14,13 +15,12 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Processes API Sync tasks.
- *
- * @QueueWorker(
- *   id = "esn_activities_api_sync",
- *   title = @Translation("ESN Activities API Sync"),
- *   cron = {"time" = 60}
- * )
  */
+#[QueueWorker(
+    id: 'esn_activities_api_sync',
+    title: new TranslatableMarkup('ESN Activities API Sync'),
+    cron: ['time' => 60],
+)]
 class SyncWorker extends QueueWorkerBase implements ContainerFactoryPluginInterface
 {
     protected EndpointService $endpointService;
@@ -29,18 +29,18 @@ class SyncWorker extends QueueWorkerBase implements ContainerFactoryPluginInterf
     protected LoggerChannelInterface $logger;
 
     public function __construct(
-        array                         $configuration, $plugin_id, $plugin_definition,
-        EndpointService               $endpointService,
-        ActivityImporterService       $activityImporter,
-        QueueFactory                  $queueFactory,
-        LoggerChannelFactoryInterface $loggerFactory,
+        array                   $configuration, $plugin_id, $plugin_definition,
+        EndpointService         $endpointService,
+        ActivityImporterService $activityImporter,
+        QueueFactory            $queueFactory,
+        LoggerChannelInterface  $logger,
     )
     {
         parent::__construct($configuration, $plugin_id, $plugin_definition);
         $this->endpointService = $endpointService;
         $this->activityImporter = $activityImporter;
         $this->queueFactory = $queueFactory;
-        $this->logger = $loggerFactory->get('esn_activities_api');
+        $this->logger = $logger;
     }
 
     public static function create(
@@ -57,8 +57,8 @@ class SyncWorker extends QueueWorkerBase implements ContainerFactoryPluginInterf
         /** @var QueueFactory $queueFactory */
         $queueFactory = $container->get('queue');
 
-        /** @var LoggerChannelFactoryInterface $loggerFactory */
-        $loggerFactory = $container->get('logger.factory');
+        /** @var LoggerChannelInterface $logger */
+        $logger = $container->get('logger.channel.esn_activities_api');
 
         return new static(
             $configuration,
@@ -67,12 +67,12 @@ class SyncWorker extends QueueWorkerBase implements ContainerFactoryPluginInterf
             $endpointService,
             $activityImporter,
             $queueFactory,
-            $loggerFactory,
+            $logger,
         );
     }
 
     /**
-     * Processes a single page of activities from the synchronization queue.
+     * Processes a single page of activities from the synchronisation queue.
      *
      * Fetches the activities from the EndpointService, filters them based on the cutoff timestamp (if performing a
      * fast sync), passes them to the ActivityImporterService, and dynamically queues the next page if necessary.

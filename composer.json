@@ -22,19 +22,24 @@
     }
   },
   "require": {
-    "esn-cy/omnia": "^v1.3",
-    "symfony/property-info": "^8.1",
-    "symfony/property-access": "^8.1"
+    "php": "^8.3",
+    "esn-cy/omnia": "^1.8",
+    "phpdocumentor/reflection-docblock": "^5.2 || ^6.0",
+    "symfony/property-info": "^6.4 || ^7.0 || ^8.0",
+    "symfony/property-access": "^6.4 || ^7.0 || ^8.0"
   },
   "require-dev": {
-    "drupal/core": "^10"
+    "drupal/core-dev": "^10.3 || ^11"
   },
   "config": {
+    "sort-packages": true,
     "allow-plugins": {
-      "composer/installers": true,
-      "drupal/core-vendor-hardening": true,
-      "drupal/core-recipe-unpack": true,
-      "drupal/core-project-message": true
+      "symfony/runtime": true,
+      "drupal/core-composer-scaffold": false,
+      "phpstan/extension-installer": true,
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "php-http/discovery": true,
+      "tbachert/spi": true
     }
   },
   "repositories": {

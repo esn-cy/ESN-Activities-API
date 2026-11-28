@@ -8,7 +8,7 @@ use Drupal\Core\Config\ImmutableConfig;
 
 class ActivitiesSettings
 {
-    public const CONFIG_NAME = 'esn_activities_api.settings';
+    public const string CONFIG_NAME = 'esn_activities_api.settings';
 
     private Config|ImmutableConfig $config;
 

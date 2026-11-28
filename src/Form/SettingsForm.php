@@ -4,6 +4,7 @@ namespace Drupal\esn_activities_api\Form;
 
 use Drupal;
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Config\TypedConfigManagerInterface;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Queue\QueueInterface;
@@ -22,12 +23,13 @@ class SettingsForm extends ConfigFormBase
     protected State $state;
 
     public function __construct(
-        ConfigFactoryInterface $configFactory,
-        CronService            $cronService,
-        State                  $state,
+        ConfigFactoryInterface      $configFactory,
+        TypedConfigManagerInterface $typedConfigManager,
+        CronService                 $cronService,
+        State                       $state,
     )
     {
-        parent::__construct($configFactory);
+        parent::__construct($configFactory, $typedConfigManager);
         $this->cronService = $cronService;
         $this->state = $state;
     }
@@ -37,6 +39,9 @@ class SettingsForm extends ConfigFormBase
         /** @var ConfigFactoryInterface $configFactory */
         $configFactory = $container->get('config.factory');
 
+        /** @var TypedConfigManagerInterface $typedConfigManager */
+        $typedConfigManager = $container->get('config.typed');
+
         /** @var CronService $cronService */
         $cronService = $container->get('esn_activities_api.cron_service');
 
@@ -45,6 +50,7 @@ class SettingsForm extends ConfigFormBase
 
         return new static(
             $configFactory,
+            $typedConfigManager,
             $cronService,
             $state,
         );

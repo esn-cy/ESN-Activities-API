@@ -48,15 +48,13 @@ class CronService
     }
 
     /**
-     * Executes the background synchronization logic.
+     * Executes the background synchronisation logic.
      *
      * Determines whether a Fast Sync or Full Sync is required based on the configured intervals and the last
      * successful full sync timestamp, then queues the first page.
      *
      * @param bool $manual If true, bypasses the "Sync Enabled" configuration check to force execution.
      *
-     * @throws InvalidPluginDefinitionException
-     * @throws PluginNotFoundException
      * @throws Exception
      */
     function execute(bool $manual = false): void
