@@ -23,12 +23,13 @@
   },
   "require": {
     "php": "^8.3",
-    "esn-cy/omnia": "^1.8",
+    "esn-cy/omnia": "^1.9",
     "phpdocumentor/reflection-docblock": "^5.2 || ^6.0",
     "symfony/property-info": "^6.4 || ^7.0 || ^8.0",
     "symfony/property-access": "^6.4 || ^7.0 || ^8.0"
   },
   "require-dev": {
+    "drupal/core": "^10.3 || ^11",
     "drupal/core-dev": "^10.3 || ^11"
   },
   "config": {

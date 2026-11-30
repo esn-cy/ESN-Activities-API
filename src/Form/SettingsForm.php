@@ -222,7 +222,7 @@ class SettingsForm extends ConfigFormBase
      */
     protected function getEditableConfigNames(): array
     {
-        return [ActivitiesSettings::CONFIG_NAME];
+        return [ActivitiesSettings::getConfigName()];
     }
 
     /** @noinspection PhpUnusedParameterInspection */

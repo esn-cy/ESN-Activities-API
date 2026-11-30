@@ -2,23 +2,13 @@
 
 namespace Drupal\esn_activities_api\Config;
 
-use Drupal\Core\Config\Config;
-use Drupal\Core\Config\ConfigFactoryInterface;
-use Drupal\Core\Config\ImmutableConfig;
+use Drupal\omnia\Config\SettingsBase;
 
-class ActivitiesSettings
+class ActivitiesSettings extends SettingsBase
 {
-    public const string CONFIG_NAME = 'esn_activities_api.settings';
-
-    private Config|ImmutableConfig $config;
-
-    public function __construct(ConfigFactoryInterface $config_factory, bool $editable = false)
+    public static function getConfigName(): string
     {
-        if ($editable) {
-            $this->config = $config_factory->getEditable(self::CONFIG_NAME);
-        } else {
-            $this->config = $config_factory->get(self::CONFIG_NAME);
-        }
+        return 'esn_activities_api.settings';
     }
 
     public function getSyncEnabled(): bool
@@ -74,10 +64,5 @@ class ActivitiesSettings
     {
         $this->config->set('global_mode', $value);
         return $this;
-    }
-
-    public function save(): void
-    {
-        $this->config->save();
     }
 }
