@@ -5,6 +5,7 @@ use Drupal\esn_activities_api\Service\CronService;
 
 /**
  * Implements hook_cron().
+ * @throws Exception
  */
 function esn_activities_api_cron(): void
 {

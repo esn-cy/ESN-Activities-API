@@ -1,0 +1,19 @@
+esn_activities_api.settings:
+  type: config_object
+  label: 'ESN Activities API settings'
+  mapping:
+    sync_enabled:
+      type: boolean
+      label: 'Enable Activities Sync'
+    api_key:
+      type: string
+      label: 'ESN API Key'
+    full_sync_interval:
+      type: string
+      label: 'Full Sync Interval'
+    start_time_interval:
+      type: string
+      label: 'Fast Sync Limit'
+    global_mode:
+      type: boolean
+      label: 'Enable Global Mode'

@@ -4,13 +4,13 @@
     ESN Activities API
 </h1>
 
-A Drupal module that connects with the Erasmus Generation API to fetch activity data and automatically synchronize it
+A Drupal module that connects with the Erasmus Generation API to fetch activity data and automatically synchronise it
 into Drupal content entities.
 
 ## Features
 
 * **Custom Entities:** Defines Enum-backed custom content entities for `Activity`, `Cause`, and `SDG`.
-* **Background Synchronization:** Utilizes Drupal's Queue API and Queue Workers to process API pagination in the
+* **Background Synchronization:** Utilises Drupal's Queue API and Queue Workers to process API pagination in the
   background without causing PHP timeouts.
 * **Dual-Sync Modes:**
     * **Fast Sync:** Runs frequently to fetch recently modified or created activities.
@@ -41,7 +41,7 @@ This module relies on the following custom ESN modules:
 
 Navigate to **Omnia > ESN Activities API Settings** (`/admin/config/system/esn-activities-api`) to configure the module:
 
-* **Enable Sync:** Toggle the synchronization engine on or off.
+* **Enable Sync:** Toggle the synchronisation engine on or off.
 * **Global Mode:** Determines whether to sync all activities globally or filter them by your National Organization's
   Country Code (set up in Omnia Settings).
 * **API Key:** The authentication key for the Erasmus Generation API.
@@ -50,7 +50,7 @@ Navigate to **Omnia > ESN Activities API Settings** (`/admin/config/system/esn-a
 
 ## Architecture
 
-The synchronization process is entirely decoupled and automated:
+The synchronisation process is entirely decoupled and automated:
 
 1. **`CronService`**: Hooked into Drupal's cron. It evaluates your configured intervals, calculates the correct
    timestamp cutoffs, and pushes an initial payload to the `esn_activities_api_sync` queue.

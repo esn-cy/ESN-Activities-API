@@ -7,7 +7,9 @@ configure: esn_activities_api.settings
 
 dependencies:
   - drupal:datetime
+  - drupal:link
   - drupal:simple_oauth
+  - drupal:text
   - esn:esn_accounts_api
   - omnia:omnia
 

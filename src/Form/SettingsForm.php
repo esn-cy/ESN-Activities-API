@@ -10,7 +10,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Queue\QueueInterface;
 use Drupal\Core\Queue\QueueWorkerInterface;
 use Drupal\Core\Render\Markup;
-use Drupal\Core\State\State;
+use Drupal\Core\State\StateInterface;
 use Drupal\Core\Url;
 use Drupal\esn_activities_api\Config\ActivitiesSettings;
 use Drupal\esn_activities_api\Service\CronService;
@@ -20,13 +20,13 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 class SettingsForm extends ConfigFormBase
 {
     protected CronService $cronService;
-    protected State $state;
+    protected StateInterface $state;
 
     public function __construct(
         ConfigFactoryInterface      $configFactory,
         TypedConfigManagerInterface $typedConfigManager,
         CronService                 $cronService,
-        State                       $state,
+        StateInterface              $state,
     )
     {
         parent::__construct($configFactory, $typedConfigManager);
@@ -45,7 +45,7 @@ class SettingsForm extends ConfigFormBase
         /** @var CronService $cronService */
         $cronService = $container->get('esn_activities_api.cron_service');
 
-        /** @var State $state */
+        /** @var StateInterface $state */
         $state = $container->get('state');
 
         return new static(

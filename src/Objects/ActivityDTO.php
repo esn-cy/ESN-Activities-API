@@ -17,18 +17,18 @@ readonly class ActivityDTO
      * @param string $country
      * @param ActivityDates $dates
      * @param string $description
-     * @param int|null $academicYear
      * @param string $goal
-     * @param array|null $onlineData
      * @param string[] $organisers
-     * @param PhysicalData|null $physicalData
-     * @param SpotlightImage|null $spotlightImage
      * @param string|null $registerLink
      * @param string $url
      * @param string[] $objectives
      * @param SDGDTO[] $sdgs
      * @param string[] $categories
      * @param Participants $participants
+     * @param int|null $academicYear
+     * @param array|null $onlineData
+     * @param PhysicalData|null $physicalData
+     * @param SpotlightImage|null $spotlightImage
      * @param mixed|null $project
      */
     public function __construct(
@@ -42,18 +42,18 @@ readonly class ActivityDTO
         public string          $country,
         public ActivityDates   $dates,
         public string          $description,
-        public ?int            $academicYear = null,
         public string          $goal,
-        public ?array          $onlineData = [],
         public array           $organisers,
-        public ?PhysicalData   $physicalData = null,
-        public ?SpotlightImage $spotlightImage = null,
         public ?string         $registerLink,
         public string          $url,
         public array           $objectives,
         public array           $sdgs,
         public array           $categories,
         public Participants    $participants,
+        public ?int            $academicYear = null,
+        public ?array          $onlineData = [],
+        public ?PhysicalData   $physicalData = null,
+        public ?SpotlightImage $spotlightImage = null,
         public mixed           $project = null,
     )
     {
