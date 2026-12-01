@@ -6,6 +6,21 @@ use Drupal\Core\Entity\Attribute\ContentEntityType;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\omnia\Entity\EnumBackedEntityBase;
 
+/**
+ * @ContentEntityType(
+ *   id = "esn_activities_sdg",
+ *   label = @Translation("ESN Activity SDG"),
+ *   base_table = "esn_activities_sdg",
+ *   entity_keys = {
+ *     "id" = "id",
+ *   },
+ *   handlers = {
+ *     "storage" = "Drupal\esn_activities_api\Entity\SDG\SDGStorage",
+ *     "access" = "Drupal\esn_activities_api\Entity\SDG\SDGAccess",
+ *   },
+ *   fieldable = TRUE,
+ * )
+ */
 #[ContentEntityType(
     id: 'esn_activities_sdg',
     label: new TranslatableMarkup('ESN Activity SDG'),
