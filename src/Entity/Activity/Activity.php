@@ -3,6 +3,7 @@
 namespace Drupal\esn_activities_api\Entity\Activity;
 
 use Drupal\Core\Entity\Attribute\ContentEntityType;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\omnia\Entity\EnumBackedEntityBase;
 
@@ -38,6 +39,15 @@ class Activity extends EnumBackedEntityBase implements ActivityInterface
     protected static function getFieldEnumClass(): string
     {
         return ActivityField::class;
+    }
+
+    public static function storage(
+        ?EntityTypeManagerInterface $entityTypeManager = NULL,
+    ): ActivityStorageInterface
+    {
+        $storage = parent::storage($entityTypeManager);
+        assert($storage instanceof ActivityStorageInterface);
+        return $storage;
     }
 
     public function getChangedTimestamp(): ?int

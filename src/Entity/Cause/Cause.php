@@ -3,6 +3,7 @@
 namespace Drupal\esn_activities_api\Entity\Cause;
 
 use Drupal\Core\Entity\Attribute\ContentEntityType;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\omnia\Entity\EnumBackedEntityBase;
 
@@ -38,6 +39,15 @@ class Cause extends EnumBackedEntityBase implements CauseInterface
     protected static function getFieldEnumClass(): string
     {
         return CauseField::class;
+    }
+
+    public static function storage(
+        EntityTypeManagerInterface|null $entityTypeManager = NULL,
+    ): CauseStorageInterface
+    {
+        $storage = parent::storage($entityTypeManager);
+        assert($storage instanceof CauseStorageInterface);
+        return $storage;
     }
 
     /**

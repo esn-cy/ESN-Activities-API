@@ -2,18 +2,15 @@
 
 namespace Drupal\esn_activities_api\Service;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Datetime\DrupalDateTime;
-use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\esn_activities_api\Entity\Activity\Activity;
 use Drupal\esn_activities_api\Entity\Activity\ActivityField;
 use Drupal\esn_activities_api\Entity\Activity\ActivityInterface;
-use Drupal\esn_activities_api\Entity\Activity\ActivityStorage;
-use Drupal\esn_activities_api\Entity\Cause\CauseStorage;
-use Drupal\esn_activities_api\Entity\SDG\SDGStorage;
+use Drupal\esn_activities_api\Entity\Cause\Cause;
+use Drupal\esn_activities_api\Entity\SDG\SDG;
 use Drupal\esn_activities_api\Objects\ActivityDTO;
 use Drupal\esn_activities_api\Objects\CauseDTO;
 use Drupal\esn_activities_api\Objects\SDGDTO;
@@ -21,32 +18,15 @@ use Exception;
 
 class ActivityImporterService
 {
-    protected ActivityStorage $activityStorage;
-    protected CauseStorage $causeStorage;
-    protected SDGStorage $sdgStorage;
+    protected EntityTypeManagerInterface $entityTypeManager;
     protected LoggerChannelInterface $logger;
 
-    /**
-     * @throws InvalidPluginDefinitionException
-     * @throws PluginNotFoundException
-     */
     public function __construct(
         EntityTypeManagerInterface    $entityTypeManager,
         LoggerChannelFactoryInterface $loggerFactory
     )
     {
-        /** @var ActivityStorage $activityStorage */
-        $activityStorage = $entityTypeManager->getStorage('esn_activities_activity');
-
-        /** @var CauseStorage $causeStorage */
-        $causeStorage = $entityTypeManager->getStorage('esn_activities_cause');
-
-        /** @var SDGStorage $sdgStorage */
-        $sdgStorage = $entityTypeManager->getStorage('esn_activities_sdg');
-
-        $this->activityStorage = $activityStorage;
-        $this->causeStorage = $causeStorage;
-        $this->sdgStorage = $sdgStorage;
+        $this->entityTypeManager = $entityTypeManager;
         $this->logger = $loggerFactory->get('esn_activities_api');
     }
 
@@ -57,20 +37,20 @@ class ActivityImporterService
      * populates all fields including nested taxonomies (Causes and SDGs).
      *
      * @param ActivityDTO[] $activities An array of Activity Data Transfer Objects fetched from the API.
-     *
-     * @throws EntityStorageException Thrown if an error occurs while saving the entity.
      */
     public function importActivities(array $activities): void
     {
+        $activityStorage = Activity::storage($this->entityTypeManager);
+
         foreach ($activities as $activityData) {
-            $activity = $this->activityStorage->getByRemoteID($activityData->id);
+            $activity = $activityStorage->getByRemoteID($activityData->id);
 
             if (!empty($activity) && $activity->getChangedTimestamp() >= $activityData->changed) {
                 continue;
             }
 
             if (empty($activity)) {
-                $activity = $this->activityStorage->create();
+                $activity = $activityStorage->create();
                 $activity->setValue(ActivityField::RemoteID, $activityData->id);
             }
 
@@ -159,17 +139,17 @@ class ActivityImporterService
      * @param ActivityInterface $activity The parent Activity entity to attach the main cause to.
      *
      * @return int[] An array of created or loaded Cause entity IDs.
-     *
-     * @throws EntityStorageException
      */
     public function importCauses(array $causes, ActivityInterface $activity): array
     {
+        $causeStorage = Cause::storage($this->entityTypeManager);
+
         $causeIDs = [];
         foreach ($causes as $causeData) {
-            $cause = $this->causeStorage->getByName($causeData->name);
+            $cause = $causeStorage->getByName($causeData->name);
 
             if (empty($cause)) {
-                $cause = $this->causeStorage->create();
+                $cause = $causeStorage->create();
 
                 $cause->setName($causeData->name);
                 $cause->setHexColor($causeData->css);
@@ -199,17 +179,17 @@ class ActivityImporterService
      * @param SDGDTO[] $sdgs An array of SDG Data Transfer Objects.
      *
      * @return int[] An array of created or loaded SDG entity IDs.
-     *
-     * @throws EntityStorageException
      */
     public function importSDGs(array $sdgs): array
     {
+        $sdgStorage = SDG::storage($this->entityTypeManager);
+
         $sdgIDs = [];
         foreach ($sdgs as $sdgData) {
-            $sdg = $this->sdgStorage->getByGoalNumber($sdgData->goal);
+            $sdg = $sdgStorage->getByGoalNumber($sdgData->goal);
 
             if (empty($sdg)) {
-                $sdg = $this->sdgStorage->create();
+                $sdg = $sdgStorage->create();
 
                 $sdg->setName($sdgData->name);
                 $sdg->setGoalNumber($sdgData->goal);

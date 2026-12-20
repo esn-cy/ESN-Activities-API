@@ -3,6 +3,7 @@
 namespace Drupal\esn_activities_api\Entity\SDG;
 
 use Drupal\Core\Entity\Attribute\ContentEntityType;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\omnia\Entity\EnumBackedEntityBase;
 
@@ -38,6 +39,15 @@ class SDG extends EnumBackedEntityBase implements SDGInterface
     protected static function getFieldEnumClass(): string
     {
         return SDGField::class;
+    }
+
+    public static function storage(
+        ?EntityTypeManagerInterface $entityTypeManager = NULL,
+    ): SDGStorageInterface
+    {
+        $storage = parent::storage($entityTypeManager);
+        assert($storage instanceof SDGStorageInterface);
+        return $storage;
     }
 
     /**

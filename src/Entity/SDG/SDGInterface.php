@@ -2,10 +2,18 @@
 
 namespace Drupal\esn_activities_api\Entity\SDG;
 
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\omnia\Entity\EnumBackedEntityInterface;
 
 interface SDGInterface extends EnumBackedEntityInterface
 {
+    /**
+     * {@inheritDoc}
+     */
+    public static function storage(
+        ?EntityTypeManagerInterface $entityTypeManager = NULL,
+    ): SDGStorageInterface;
+
     /**
      * Gets the SDG name.
      *

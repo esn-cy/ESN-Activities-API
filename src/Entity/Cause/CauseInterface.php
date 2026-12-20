@@ -2,10 +2,18 @@
 
 namespace Drupal\esn_activities_api\Entity\Cause;
 
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\omnia\Entity\EnumBackedEntityInterface;
 
 interface CauseInterface extends EnumBackedEntityInterface
 {
+    /**
+     * {@inheritDoc}
+     */
+    public static function storage(
+        EntityTypeManagerInterface|null $entityTypeManager = NULL,
+    ): CauseStorageInterface;
+
     /**
      * Gets the Cause name.
      *
